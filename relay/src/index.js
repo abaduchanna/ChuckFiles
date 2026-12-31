@@ -1,4 +1,4 @@
-// Blind relay for the "Internet" lane of ChuckItOver.
+// Blind relay for the "Internet" lane of ChuckFiles.
 //
 // The PC keeps one WebSocket open while Internet transfer is switched on.
 // The phone POSTs an encrypted request; the relay hands the bytes to the PC

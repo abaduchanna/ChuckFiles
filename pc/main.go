@@ -1,4 +1,4 @@
-// ChuckItOver - PC side (single static exe, no installer).
+// ChuckFiles - PC side (single static exe, no installer).
 //
 // Run it: the firewall rules are added automatically (one UAC prompt the
 // first time) and the dashboard opens in a real app window (WebView2;
@@ -691,14 +691,14 @@ func main() {
         ip := lanIP()
         dash := fmt.Sprintf("http://127.0.0.1:%d/", port)
         fmt.Println("==================================================")
-        fmt.Println("  ChuckItOver  v" + version)
+        fmt.Println("  ChuckFiles  v" + version)
         fmt.Println("==================================================")
         fmt.Println("  Phone sends to  :  " + ip + ":" + fmt.Sprint(port))
         fmt.Println("  Save folder     :  " + saveDir)
         if b := wifiBand(); b != "" {
                 fmt.Println("  WiFi band       :  " + b)
         }
-        fmt.Println("  (to change save folder:  ChuckItOver-PC.exe -dir D:\\MyFolder)")
+        fmt.Println("  (to change save folder:  ChuckFiles-PC.exe -dir D:\\MyFolder)")
         fmt.Println("--------------------------------------------------")
         ensureFirewall()
         fmt.Println("--------------------------------------------------")

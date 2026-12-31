@@ -1,6 +1,6 @@
-# ChuckItOver
+# ChuckFiles
 
-Formerly 3SVerse WiFi Transfer. Files still land in the same `Downloads/3SVerse WiFi Transfer` folder.
+Formerly ChuckItOver (and 3SVerse WiFi Transfer before that). Files still land in the same `Downloads/3SVerse WiFi Transfer` folder.
 
 **Two-way WiFi file transfer - phone → PC and PC → phone - over your own router. No size limit, no cloud storage, and no internet needed (an optional Internet mode can help) — transfer 128 GB+ folders in one go.**
 
@@ -8,10 +8,10 @@ MIT licensed. **Android** (APK), **iPhone / iPad** (IPA), **Windows** (EXE) and 
 
 | Platform | Download (Releases) | Role |
 |---|---|---|
-| Windows | `ChuckItOver-PC.exe` | PC side: receives from / sends to phones |
-| macOS (Intel + Apple Silicon) | `ChuckItOver-macOS.dmg` | same PC side, for a Mac |
-| Android | `ChuckItOver-Android.apk` | phone side |
-| iPhone / iPad (iOS 16+) | `ChuckItOver-iOS.ipa` | phone side |
+| Windows | `ChuckFiles-PC.exe` | PC side: receives from / sends to phones |
+| macOS (Intel + Apple Silicon) | `ChuckFiles-macOS.dmg` | same PC side, for a Mac |
+| Android | `ChuckFiles-Android.apk` | phone side |
+| iPhone / iPad (iOS 16+) | `ChuckFiles-iOS.ipa` | phone side |
 
 ## Why
 
@@ -36,7 +36,7 @@ your TP-Link (or any) router at the maximum speed both devices support — typic
 
 ## Install on Mac and iPhone (no Apple Developer account)
 
-**Mac:** open the `.dmg`, drag *ChuckItOver* to Applications. The app is
+**Mac:** open the `.dmg`, drag *ChuckFiles* to Applications. The app is
 ad-hoc signed (not notarized), so the first launch needs **right-click → Open → Open**
 (or System Settings › Privacy & Security › *Open Anyway*). The dashboard opens in
 your browser; files land in `~/Downloads/3SVerse WiFi Transfer`.
@@ -52,16 +52,16 @@ PC queued. Received files appear in the Files app › On My iPhone › Xfer.
 
 ### PC (Windows)
 
-1. Download `ChuckItOver-PC.exe` from [Releases](../../releases/latest)
+1. Download `ChuckFiles-PC.exe` from [Releases](../../releases/latest)
    - it is a **single file, no installer, no zip** (plain Go binary: clean profile
    for antivirus / SentinelOne - no self-extraction, no packer behavior).
-2. Double-click `ChuckItOver-PC.exe`. A console window opens showing
+2. Double-click `ChuckFiles-PC.exe`. A console window opens showing
    the big **PC Address**, e.g. `192.168.1.5:8765`.
-3. The dashboard opens in the **ChuckItOver app window**. Windows
+3. The dashboard opens in the **ChuckFiles app window**. Windows
    Firewall rules are added automatically (one UAC prompt the very first time -
    click **Yes**).
 4. Phone→PC files arrive into `Downloads\3SVerse WiFi Transfer` (change: run
-   `ChuckItOver-PC.exe -dir D:\MyFolder` from a cmd window).
+   `ChuckFiles-PC.exe -dir D:\MyFolder` from a cmd window).
 5. To **send files to the phone**, use the *Send to phone* card on the dashboard:
    "Add files" or "Add folder" queues them; the phone app (PC → Phone card) pulls
    them into `Downloads/3SVerse WiFi Transfer`.
@@ -72,7 +72,7 @@ instead of the app window), `-no-open` (do not open anything), `-no-firewall`
 
 ### Phone (Android 8.0+)
 
-1. Download `ChuckItOver-Android.apk` from
+1. Download `ChuckFiles-Android.apk` from
    [Releases](../../releases/latest) and install it (allow "install unknown apps").
 2. Connect the phone to the **same WiFi router** as the PC (important: not mobile data).
 3. Open the app — it shows **"PC found: 192.168.x.x"** automatically.
@@ -101,7 +101,7 @@ the notification keeps the progress.
 - Keep the phone in the same room as the router for the transfer.
 - Windows Defender real-time scanning of thousands of small files adds overhead — the folder is a normal user folder, keep it that way (do not exclude folders you don't own).
 - Phone storage speed matters: internal storage (UFS) is fast; a cheap SD card will bottleneck.
-- Android battery optimization: if your phone (Xiaomi/Oppo/Samsung etc.) kills the app, allow **Unrestricted battery** for "ChuckItOver" in Settings → Battery.
+- Android battery optimization: if your phone (Xiaomi/Oppo/Samsung etc.) kills the app, allow **Unrestricted battery** for "ChuckFiles" in Settings → Battery.
 
 ## Troubleshooting
 

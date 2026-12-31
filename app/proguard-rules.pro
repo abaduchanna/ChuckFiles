@@ -1,4 +1,4 @@
-# ChuckItOver - R8/proguard rules (t197: anti-AI-reverse)
+# ChuckFiles - R8/proguard rules (t197: anti-AI-reverse)
 # R8 shrinks + obfuscates app logic; the manifest-driven service and the
 # SAF document-tree helper keep their names (system reflection surface).
 

@@ -54,5 +54,5 @@ android {
 }
 
 base {
-    archivesName.set("ChuckItOver")
+    archivesName.set("ChuckFiles")
 }

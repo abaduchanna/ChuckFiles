@@ -21,14 +21,14 @@
   "StringFileInfo": {
     "Comments": "Local WiFi file transfer - phone to PC, no internet, no cloud.",
     "CompanyName": "3S Verse",
-    "FileDescription": "ChuckItOver - receives files from your phone over local WiFi",
+    "FileDescription": "ChuckFiles - receives files from your phone over local WiFi",
     "FileVersion": "1.9.0.0",
     "InternalName": "3svwifixfer",
     "LegalCopyright": "Copyright (C) 3S Verse",
     "LegalTrademarks": "",
-    "OriginalFilename": "ChuckItOver-PC.exe",
+    "OriginalFilename": "ChuckFiles-PC.exe",
     "PrivateBuild": "",
-    "ProductName": "ChuckItOver",
+    "ProductName": "ChuckFiles",
     "ProductVersion": "1.9.0",
     "SpecialBuild": ""
   },
