@@ -50,7 +50,11 @@ import java.io.OutputStream;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.HttpURLConnection;
+import java.net.Inet4Address;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
+import java.net.Socket;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -62,6 +66,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * ChuckFiles - phone side.
@@ -86,6 +93,9 @@ public class MainActivity extends Activity {
     private RadioGroup modeGroup;
     private TextView status;
     private TextView foundPc;
+    private Button scanBtn;
+    private volatile boolean discoHit = false;      // any discovery result (UDP or scan)
+    private volatile boolean scanning = false;
     private TextView rootLabel;
     private TextView selSummary;
     private LinearLayout browserBox;
@@ -269,6 +279,13 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tLp.leftMargin = dp(8);
         row.addView(testBtn, tLp);
+        Button scanBtn = btnGhost("Scan");
+        scanBtn.setOnClickListener(v -> scanSubnet());
+        this.scanBtn = scanBtn;
+        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sLp.leftMargin = dp(8);
+        row.addView(scanBtn, sLp);
         c1.addView(row);
         addModePicker(c1);
 
@@ -863,6 +880,14 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------------
 
     private void startDiscovery() {
+        discoHit = false;
+        // Passive broadcast does not survive every router (AP isolation / multicast off):
+        // if nothing is heard, scan the subnet by IP directly once.
+        Thread lateScan = new Thread(() -> {
+            try { Thread.sleep(7000); } catch (Exception e) { return; }
+            if (!discoHit && !scanning) runOnUiThread(() -> scanSubnet());
+        }, "late-scan");
+        lateScan.start();
         discoThread = new Thread(() -> {
             try {
                 discoSocket = new DatagramSocket(null);
@@ -884,6 +909,7 @@ public class MainActivity extends Activity {
                     if (parts.length < 4) continue;
                     final String ip = parts[1];
                     final String host = parts[3];
+                    discoHit = true;
                     runOnUiThread(() -> {
                         if (foundPc != null) {
                             foundPc.setText("PC found: " + ip + "  (" + host + ")");
@@ -898,6 +924,99 @@ public class MainActivity extends Activity {
             }
         }, "discovery");
         discoThread.start();
+    }
+
+    // ------------------------------------------------------------------
+    // Active local-IP scan: probe every address in the phone's own /24 on
+    // the PC port, then validate with /hello. Works even when the router
+    // blocks the UDP broadcast the PC app announces itself with.
+    // ------------------------------------------------------------------
+
+    private void scanSubnet() {
+        if (scanning) return;
+        final String own = localIPv4();
+        if (own == null) {
+            status.setText("Status: connect the phone to the WiFi first");
+            return;
+        }
+        scanning = true;
+        if (scanBtn != null) scanBtn.setEnabled(false);
+        status.setText("Status: scanning the local network for the PC\u2026");
+        final ArrayList<String> candidates = new ArrayList<>();
+        try {
+            final String prefix = own.substring(0, own.lastIndexOf('.') + 1);
+            int me = Integer.parseInt(own.substring(own.lastIndexOf('.') + 1));
+            for (int i = 1; i <= 254; i++) if (i != me) candidates.add(prefix + i);
+        } catch (Exception ignore) {
+        }
+        if (candidates.isEmpty()) {
+            scanning = false;
+            if (scanBtn != null) scanBtn.setEnabled(true);
+            return;
+        }
+        final ExecutorService pool = Executors.newFixedThreadPool(64);
+        final AtomicInteger left = new AtomicInteger(candidates.size());
+        for (final String ip : candidates) {
+            pool.execute(() -> {
+                boolean up = false;
+                try {
+                    Socket s = new Socket();
+                    s.connect(new InetSocketAddress(ip, 8765), 220);
+                    s.close();
+                    up = true;
+                } catch (Exception ignore) {
+                }
+                if (up) {
+                    JSONObject o = helloFull(ip);
+                    if (o != null && o.optBoolean("ok", false)) {
+                        discoHit = true;
+                        runOnUiThread(() -> {
+                            if (foundPc != null) {
+                                foundPc.setText("PC found: " + ip + "  (network scan)");
+                                foundPc.setTextColor(accentDark);
+                            }
+                            if (ipInput != null && ipInput.getText().toString().trim().isEmpty()) {
+                                ipInput.setText(ip);
+                            }
+                            status.setText("Status: PC found \u2014 tap Test, then Start");
+                        });
+                    }
+                }
+                if (left.decrementAndGet() == 0) {
+                    pool.shutdown();
+                    runOnUiThread(() -> {
+                        scanning = false;
+                        if (scanBtn != null) scanBtn.setEnabled(true);
+                        if (!discoHit) {
+                            status.setText("Status: PC not found \u2014 is the PC app open? Type the IP above to connect.");
+                        }
+                    });
+                }
+            });
+        }
+    }
+
+    private String localIPv4() {
+        try {
+            String best = null;
+            for (java.util.Enumeration<NetworkInterface> en = NetworkInterface.getNetworkInterfaces();
+                 en != null && en.hasMoreElements(); ) {
+                NetworkInterface ni = en.nextElement();
+                if (!ni.isUp() || ni.isLoopback()) continue;
+                String name = ni.getName() == null ? "" : ni.getName().toLowerCase();
+                if (name.startsWith("rmnet") || name.startsWith("tun") || name.startsWith("ppp")) continue;
+                for (java.util.Enumeration<InetAddress> ea = ni.getInetAddresses(); ea != null && ea.hasMoreElements(); ) {
+                    InetAddress a = ea.nextElement();
+                    if (!(a instanceof Inet4Address)) continue;
+                    String ip = a.getHostAddress();
+                    if (ip.startsWith("192.168.")) return ip;   // home WiFi: the usual case
+                    if ((ip.startsWith("10.") || ip.startsWith("172.")) && best == null) best = ip;
+                }
+            }
+            return best;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     // ------------------------------------------------------------------
